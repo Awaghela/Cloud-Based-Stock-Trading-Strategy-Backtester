@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-backtester
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stock-backtester
+  template:
+    metadata:
+      labels:
+        app: stock-backtester
+    spec:
+      containers:
+      - name: app-container
+        image: gcr.io/dcsc2024-437818/stock-backtester:latest
+        env:
+        - name: POSTGRES_USER
+          value: "stock_user"
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_HOST
+          value: "127.0.0.1"
+        - name: POSTGRES_PORT
+          value: "5432"
+        - name: POSTGRES_DB
+          value: "stock_data"
+      - name: cloud-sql-proxy
+        image: gcr.io/cloudsql-docker/gce-proxy:1.28.1
+        command:
+          - "/cloud_sql_proxy"
+          - "-instances=dcsc2024-437818:us-central1:stock-postgres-instance=tcp:5432"
+          - "-credential_file=/secrets/key.json"
+        volumeMounts:
+          - name: service-account
+            mountPath: /secrets
+            readOnly: true
+      volumes:
+      - name: service-account
+        secret:
+          secretName: cloud-sql-instance-service-account

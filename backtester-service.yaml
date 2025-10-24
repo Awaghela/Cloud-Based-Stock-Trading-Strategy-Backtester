@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stock-backtester
+  namespace: default
+  annotations:
+    cloud.google.com/load-balancer-type: "external"
+    cloud.google.com/neg: '{"ingress": true}'
+    networking.gke.io/load-balancer-type: "External"
+spec:
+  type: LoadBalancer
+  selector:
+    app: stock-backtester
+  ports:
+    - protocol: TCP
+      port: 80    # External Port
+      targetPort: 5000  # Port your Flask app listens on
+  externalTrafficPolicy: Local  # Route traffic only to nodes with running pods
+  healthCheckNodePort: 30001    # Optional: Specify node port for health checks
+  sessionAffinity: None         # Optional: Set to "ClientIP" if sticky sessions are required

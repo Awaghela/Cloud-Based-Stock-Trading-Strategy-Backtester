@@ -1,0 +1,13 @@
+flask
+pandas
+numpy
+matplotlib
+yfinance
+sqlalchemy
+psycopg2-binary
+
+
+
+
+
+
